@@ -1,0 +1,10 @@
+# Root-level dependencies for the WEG PLC500 + Node-RED ML pipeline.
+# Install from the repository root with: python -m pip install -r requirements.txt
+
+-r python/requirements.txt
+
+# Development, testing, and project tooling
+pytest>=8.0.0
+ruff>=0.8.0
+pyyaml>=6.0.0
+hatchling>=1.25
