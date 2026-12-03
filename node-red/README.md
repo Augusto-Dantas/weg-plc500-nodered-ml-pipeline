@@ -7,7 +7,7 @@ Node-RED v4 supervisory layer for the **WEG PLC500** Modbus TCP + PostgreSQL 16 
 - `flows.json`: 5-tab Node-RED v4 flow implementing 500 ms acquisition, 60 s hybrid analysis, closed-loop actuation & audit, Dashboard 2.0, and test/simulator utilities.
 - `settings.js`: Runtime configuration aligning environment defaults with `.env.example` and precompiling `schemas/diagnostico_atuacao.schema.json` with `Ajv2020` (`ajv/dist/2020` + `ajv-formats`) into `functionGlobalContext.validateDiagnostico`.
 - `package.json`: Node-RED dependencies (`node-red-contrib-modbus`, `@flowfuse/node-red-dashboard`, `node-red-contrib-postgresql`, `ajv`, `ajv-formats`).
-- `Dockerfile`: Builds self-contained `nodered/node-red:4.1.18` image with `/data/node_modules`, `settings.js`, `flows.json`, and `schemas/`.
+- `Dockerfile`: Builds self-contained `nodered/node-red:4.1.18-22` image with `/data/node_modules`, `settings.js`, `flows.json`, and `schemas/`.
 - `sql/init.sql`: PostgreSQL 16 DDL (`telemetria_sensores`, `janelas_analiticas`, `diagnosticos_ia`, `comandos_atuadores`), `idx_tel_capturado`, ML columns, and views (`vw_baseline_24h`, `vw_dashboard_status`, `vw_auditoria_vetos`).
 - `schemas/diagnostico_atuacao.schema.json`: JSON Schema Draft 2020-12 contract `DiagnosticoAtuacaoPLC500`.
 - `flows_cred.json.example`: Placeholder credential template (PostgreSQL credentials are read directly from environment variables via `env` TypedInputs).
