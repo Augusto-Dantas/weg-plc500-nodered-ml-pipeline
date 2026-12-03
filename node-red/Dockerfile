@@ -9,4 +9,6 @@ COPY --chown=node-red:node-red settings.js /data/settings.js
 COPY --chown=node-red:node-red flows.json /data/flows.json
 COPY --chown=node-red:node-red schemas/ /data/schemas/
 
+WORKDIR /usr/src/node-red
+
 EXPOSE 1880
