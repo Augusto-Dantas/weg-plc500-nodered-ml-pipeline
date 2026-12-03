@@ -1,4 +1,4 @@
-FROM nodered/node-red:4.1.18
+FROM nodered/node-red:4.1.18-22
 
 WORKDIR /data
 
