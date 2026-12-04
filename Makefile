@@ -12,7 +12,7 @@ UVICORN  := $(if $(wildcard $(VENV_BIN)/uvicorn),$(VENV_BIN)/uvicorn,uvicorn)
 
 .DEFAULT_GOAL := help
 
-.PHONY: help lint test test-e2e ml-generate ml-train sim api diagrams report compose-up compose-sim compose-down
+.PHONY: help lint test test-e2e ml-generate ml-train sim api diagrams report compose-up compose-sim compose-scada compose-down
 
 help: ## Show available developer targets
 	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage: make <target>\n\nTargets:\n"} /^[a-zA-Z0-9_-]+:.*?##/ { printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -50,5 +50,8 @@ compose-up: ## Build and start PostgreSQL, ML API, and Node-RED stack
 compose-sim: ## Build and start full stack including simulated PLC500 profile
 	PLC_HOST=plc-simulator docker compose --profile sim up -d --build
 
-compose-down: ## Stop all Docker Compose services (including sim profile)
-	docker compose --profile sim down
+compose-scada: ## Start FUXA open-source SCADA and the PLC500 simulator
+	PLC_HOST=plc-simulator docker compose --profile sim --profile scada up -d --build
+
+compose-down: ## Stop all Docker Compose services (including sim and scada profiles)
+	docker compose --profile sim --profile scada down
