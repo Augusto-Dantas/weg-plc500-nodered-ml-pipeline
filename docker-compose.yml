@@ -174,12 +174,12 @@ services:
       fuxa:
         condition: service_healthy
     environment:
-      FUXA_URL: http://fuxa:1881
+      # FUXA binds to 127.0.0.1 inside its image; use the published host port.
+      FUXA_URL: http://127.0.0.1:1881
     volumes:
       - ./scada/simulate.py:/app/simulate.py:ro
     command: ["python", "/app/simulate.py"]
-    networks:
-      - plc500_net
+    network_mode: host
 
   scada-init:
     profiles: ["scada"]
@@ -191,9 +191,8 @@ services:
     volumes:
       - ./scada/build-project.js:/app/build-project.js:ro
       - ./scada/project.production.json:/app/project.production.json:ro
-    command: ["node", "/app/build-project.js", "/app/project.production.json", "http://fuxa:1881"]
-    networks:
-      - plc500_net
+    command: ["node", "/app/build-project.js", "/app/project.production.json", "http://127.0.0.1:1881"]
+    network_mode: host
 
 volumes:
   postgres_data:

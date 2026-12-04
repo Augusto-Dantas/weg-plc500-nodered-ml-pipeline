@@ -11,15 +11,17 @@ START = time.time()
 
 def set_tags(values):
     try:
-        for name, value in values.items():
-            payload = {"tags": [{"id": name, "value": value}]}
-            request = urllib.request.Request(
-                f"{FUXA_URL}/api/setTagValue",
-                data=json.dumps(payload).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            urllib.request.urlopen(request, timeout=3).read()
+        # Send the complete snapshot in one request. Sending one HTTP request
+        # per tag exceeded FUXA's rate limiter and caused HTTP 429 responses.
+        payload = {"tags": [{"id": name, "value": value} for name, value in values.items()]}
+        request = urllib.request.Request(
+            f"{FUXA_URL}/api/setTagValue",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        response = urllib.request.urlopen(request, timeout=3)
+        response.read()
     except Exception as exc:
         print(f"FUXA update failed: {exc}", flush=True)
 

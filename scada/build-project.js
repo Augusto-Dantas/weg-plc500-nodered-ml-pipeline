@@ -120,10 +120,15 @@ for (const view of project.hmi?.views || []) {
     if (item.property?.variable && labels[item.property.variable]) {
       item.name = labels[item.property.variable];
     }
-    if (item.property?.variableId?.startsWith("SPS^~^")) {
+    if (
+      item.property?.variableId?.startsWith("SPS^~^") ||
+      item.property?.variableId?.startsWith("Linha Simulada^~^")
+    ) {
       item.property.variableSrc = "Linha Simulada";
-      item.property.variableId =
-        `Linha Simulada^~^${item.property.variable}`;
+      // FUXA resolves the tag ID through variableSrc. The variableId must
+      // remain the simple tag ID (for example, "Byte 3"), not a composite
+      // "device^~^tag" identifier.
+      item.property.variableId = item.property.variable;
     }
   }
 }
