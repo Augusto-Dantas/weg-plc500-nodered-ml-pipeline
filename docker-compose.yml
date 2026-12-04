@@ -10,7 +10,7 @@ services:
       TZ: ${TZ:-UTC}
       POSTGRES_DB: ${POSTGRES_DB:-plc500_telemetry}
       POSTGRES_USER: ${POSTGRES_USER:-plc500_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-plc500_demo}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -79,7 +79,7 @@ services:
       POSTGRES_PORT: ${POSTGRES_PORT:-5432}
       POSTGRES_DB: ${POSTGRES_DB:-plc500_telemetry}
       POSTGRES_USER: ${POSTGRES_USER:-plc500_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-plc500_demo}
       ML_API_URL: ${ML_API_URL:-http://ml-api:8000}
       ML_WINDOW_SECONDS: ${ML_WINDOW_SECONDS:-60}
       ML_BASELINE_MU: ${ML_BASELINE_MU:-12.0}
@@ -88,7 +88,7 @@ services:
       NR_PORT: "1880"
       NR_ADMIN_USER: ${NR_ADMIN_USER:-admin}
       NR_ADMIN_PASSWORD: ${NR_ADMIN_PASSWORD:-}
-      NR_CREDENTIAL_SECRET: ${NR_CREDENTIAL_SECRET}
+      NR_CREDENTIAL_SECRET: ${NR_CREDENTIAL_SECRET:-plc500_demo_credential}
       NR_POLL_INTERVAL_MS: ${NR_POLL_INTERVAL_MS:-500}
       NR_ANALYSIS_INTERVAL_S: ${NR_ANALYSIS_INTERVAL_S:-60}
       NR_MODBUS_TIMEOUT_MS: ${NR_MODBUS_TIMEOUT_MS:-1500}
@@ -143,9 +143,59 @@ services:
     networks:
       - plc500_net
 
+  fuxa:
+    profiles: ["scada"]
+    image: frangoteam/fuxa:latest
+    restart: unless-stopped
+    depends_on:
+      plc-simulator:
+        condition: service_healthy
+    ports:
+      - "${FUXA_PORT:-1881}:1881"
+    volumes:
+      - fuxa_appdata:/usr/src/app/FUXA/server/_appdata
+      - fuxa_db:/usr/src/app/FUXA/server/_db
+      - fuxa_logs:/usr/src/app/FUXA/server/_logs
+      - fuxa_images:/usr/src/app/FUXA/server/_images
+    networks:
+      - plc500_net
+
+  scada-simulator:
+    profiles: ["scada"]
+    image: python:3.12-slim
+    restart: unless-stopped
+    depends_on:
+      fuxa:
+        condition: service_started
+    environment:
+      FUXA_URL: http://fuxa:1881
+    volumes:
+      - ./scada/simulate.py:/app/simulate.py:ro
+    command: ["python", "/app/simulate.py"]
+    networks:
+      - plc500_net
+
+  scada-init:
+    profiles: ["scada"]
+    image: node:22-alpine
+    restart: "no"
+    depends_on:
+      fuxa:
+        condition: service_started
+    volumes:
+      - ./scada/build-project.js:/app/build-project.js:ro
+      - ./scada/project.production.json:/app/project.production.json:ro
+    command: ["node", "/app/build-project.js", "/app/project.production.json", "http://fuxa:1881"]
+    networks:
+      - plc500_net
+
 volumes:
   postgres_data:
   nodered_data:
+  fuxa_appdata:
+  fuxa_db:
+  fuxa_logs:
+  fuxa_images:
 
 networks:
   plc500_net:

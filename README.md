@@ -46,10 +46,11 @@ The system separates physical safety-critical OT interlocks from IT analytics ac
 | [`python/`](python/) | Python package `plc500_ml` (data generator, feature engineering, model training, FastAPI service, Modbus TCP PLC simulator) and unit/integration test suite. |
 | [`data/`](data/) | Synthetic raw `2 Hz` dataset (`data/raw/`), processed `60 s` feature windows (`data/processed/`, `3,688` windows with `15 s` stride), and data dictionary. |
 | [`node-red/`](node-red/) | Node-RED 5-tab flows (`flows.json`), JSON Schema Draft 2020-12 (`diagnostico_atuacao.schema.json`), and PostgreSQL DDL (`sql/init.sql`, 4 tables + 3 views `vw_baseline_24h`, `vw_dashboard_status`, `vw_auditoria_vetos`). |
+| [`scada/`](scada/) | Optional FUXA integration, an open-source Node.js and Angular SCADA/HMI alternative. |
 | [`hardware/`](hardware/) | Bench bill of materials (`bom.csv`), wiring table, CircuiTikZ LaTeX schematics, compiled PDF/SVG/PNG diagrams, and KiCad 8 project (`plc500_bench.kicad_pro`, `plc500_bench.kicad_sch`). |
 | [`tests_e2e/`](tests_e2e/) | End-to-end validation test suite verifying OT contracts, ML models, Modbus TCP simulator (`CT-01..CT-09`), Node-RED flows, SQL DDL, KiCad 8, and repository hygiene. |
 | [`docker-compose.yml`](docker-compose.yml) | Container orchestration for `postgres`, `ml-api`, `node-red`, and optional `plc-simulator` (`sim` profile). |
-| [`Makefile`](Makefile) | Developer automation targets (`lint`, `test`, `test-e2e`, `ml-generate`, `ml-train`, `sim`, `api`, `diagrams`, `report`, `compose-up`, `compose-sim`, `compose-down`). |
+| [`Makefile`](Makefile) | Developer automation targets (`lint`, `test`, `test-e2e`, `ml-generate`, `ml-train`, `sim`, `api`, `diagrams`, `report`, `compose-up`, `compose-sim`, `compose-scada`, `compose-down`). |
 
 ---
 
@@ -93,6 +94,14 @@ To start PostgreSQL, the FastAPI ML inference service, Node-RED, and the simulat
 ```bash
 make compose-sim
 ```
+
+To start the open-source FUXA SCADA with the PLC500 simulator:
+
+```bash
+make compose-scada
+```
+
+Then open `http://localhost:1881`.
 
 When connected to a physical WEG PLC500 bench at `192.168.10.10:502`:
 

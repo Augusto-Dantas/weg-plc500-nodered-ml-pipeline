@@ -46,10 +46,11 @@ O sistema separa o intertravamento físico de segurança na camada OT da inferê
 | [`python/`](python/) | Pacote Python `plc500_ml` (gerador sintético, extração de features, treinamento de modelos, API FastAPI, simulador Modbus TCP) e suíte de testes automatizados. |
 | [`data/`](data/) | Dataset sintético bruto a `2 Hz` (`data/raw/`), janelas processadas de `60 s` (`data/processed/`, `3,688` janelas com passo de `15 s`) e dicionário de dados. |
 | [`node-red/`](node-red/) | Fluxos Node-RED em 5 abas (`flows.json`), JSON Schema Draft 2020-12 (`diagnostico_atuacao.schema.json`) e DDL PostgreSQL (`sql/init.sql`, 4 tabelas + 3 visões `vw_baseline_24h`, `vw_dashboard_status`, `vw_auditoria_vetos`). |
+| [`scada/`](scada/) | Integração opcional com FUXA, alternativa SCADA/HMI open source baseada em Node.js e Angular. |
 | [`hardware/`](hardware/) | Lista de materiais (`bom.csv`), tabela de fiação, fontes LaTeX CircuiTikZ, diagramas compilados (PDF/SVG/PNG) e projeto KiCad 8 (`plc500_bench.kicad_pro`, `plc500_bench.kicad_sch`). |
 | [`tests_e2e/`](tests_e2e/) | Suíte de testes end-to-end validando contratos OT, modelos de ML, simulador Modbus TCP (`CT-01..CT-09`), fluxos Node-RED, DDL SQL, KiCad 8 e higiene de repositório. |
 | [`docker-compose.yml`](docker-compose.yml) | Orquestração Docker para `postgres`, `ml-api`, `node-red` e `plc-simulator` (perfil `sim`). |
-| [`Makefile`](Makefile) | Alvos de automação (`lint`, `test`, `test-e2e`, `ml-generate`, `ml-train`, `sim`, `api`, `diagrams`, `report`, `compose-up`, `compose-sim`, `compose-down`). |
+| [`Makefile`](Makefile) | Alvos de automação (`lint`, `test`, `test-e2e`, `ml-generate`, `ml-train`, `sim`, `api`, `diagrams`, `report`, `compose-up`, `compose-sim`, `compose-scada`, `compose-down`). |
 
 ---
 
@@ -93,6 +94,14 @@ Para subir toda a pilha com o simulador do WEG PLC500 integrado (perfil `sim`):
 ```bash
 make compose-sim
 ```
+
+Para iniciar o SCADA open source FUXA com o simulador:
+
+```bash
+make compose-scada
+```
+
+Depois abra `http://localhost:1881`.
 
 Para operação conectada à bancada física do WEG PLC500 em `192.168.10.10:502`:
 
