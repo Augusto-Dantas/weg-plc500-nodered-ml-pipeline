@@ -152,6 +152,12 @@ services:
         condition: service_healthy
     ports:
       - "${FUXA_PORT:-1881}:1881"
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:1881/', r => process.exit(r.statusCode < 400 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
     volumes:
       - fuxa_appdata:/usr/src/app/FUXA/server/_appdata
       - fuxa_db:/usr/src/app/FUXA/server/_db
@@ -166,7 +172,7 @@ services:
     restart: unless-stopped
     depends_on:
       fuxa:
-        condition: service_started
+        condition: service_healthy
     environment:
       FUXA_URL: http://fuxa:1881
     volumes:
@@ -181,7 +187,7 @@ services:
     restart: "no"
     depends_on:
       fuxa:
-        condition: service_started
+        condition: service_healthy
     volumes:
       - ./scada/build-project.js:/app/build-project.js:ro
       - ./scada/project.production.json:/app/project.production.json:ro

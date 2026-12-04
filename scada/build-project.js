@@ -88,6 +88,31 @@ const viewNames = {
   PlantView: "Processo"
 };
 
+// Classic industrial SCADA palette: dark mimic panel, high-contrast status
+// colors and restrained green/amber/red indicators. This changes presentation
+// only; tag bindings and safety logic remain untouched.
+function applyClassicScadaTheme(project) {
+  const view = (project.hmi?.views || []).find((item) => item.name === "Visão Geral");
+  if (!view) return;
+
+  view.profile = { ...view.profile, bkcolor: "#0b1217ff" };
+  view.svgcontent = (view.svgcontent || "")
+    .replaceAll("#f5f5f5ff", "#18252cff")
+    .replaceAll("#f1f1f1ff", "#1c2b32ff")
+    .replaceAll("#e7e7e7ff", "#1d2d34ff")
+    .replaceAll("#dededeff", "#263b43ff")
+    .replaceAll("#bfbfbf", "#38515aff")
+    .replaceAll("#ffffff", "#d8ebe7")
+    .replaceAll("#000000", "#a9c2c2")
+    .replaceAll("#3f3f3f", "#c1d3d0")
+    .replaceAll("#76a9ff", "#4bd39a")
+    .replaceAll("#4484ef", "#4bd39a")
+    .replaceAll("#00b050", "#4bd39a")
+    .replaceAll("#0ac97d", "#4bd39a")
+    .replaceAll("#ffd04a", "#f3c45d")
+    .replaceAll("#ef0909", "#e65d65");
+}
+
 for (const view of project.hmi?.views || []) {
   if (viewNames[view.name]) view.name = viewNames[view.name];
 
@@ -102,6 +127,8 @@ for (const view of project.hmi?.views || []) {
     }
   }
 }
+
+applyClassicScadaTheme(project);
 
 async function main() {
   try {

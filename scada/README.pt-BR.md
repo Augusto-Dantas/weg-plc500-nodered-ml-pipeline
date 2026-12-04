@@ -12,8 +12,17 @@ make compose-scada
 
 Abra `http://localhost:1881`.
 
-No primeiro acesso, configure o projeto no editor FUXA. Os dados persistem
-em volumes Docker separados para projeto, banco, logs e imagens.
+O serviço `scada-init` importa automaticamente `scada/project.production.json`
+depois que o healthcheck do FUXA passa. Os dados persistem em volumes Docker
+separados para projeto, banco, logs e imagens.
+
+### Visual clássico de sala de controle
+
+O provisionamento aplica automaticamente à tela **Visão Geral** um tema
+clássico inspirado em SCADAs Java legadas: fundo escuro, painéis de alto
+contraste, sinótico de processo, LEDs verde/âmbar/vermelho, alarmes destacados
+e tipografia compacta. O tema altera somente a apresentação da HMI; os
+intertravamentos continuam implementados no PLC500/gêmeo digital.
 
 ## Conexão com o simulador
 
