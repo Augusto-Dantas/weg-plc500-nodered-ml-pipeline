@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SCADA Demo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <div>
+          <strong>SCADA Demo</strong>
+          <small>Dados simulados</small>
+        </div>
+      </div>
+      <nav>
+        <a class="nav-item active" href="#overview" aria-current="page">Visão geral</a>
+        <a class="nav-item" href="#process">Processo</a>
+        <a class="nav-item" href="#trends">Tendências</a>
+        <a class="nav-item" href="#alarms">Alarmes</a>
+      </nav>
+      <div class="system-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <div>
+          <strong>Simulação ativa</strong>
+          <small id="connection-time">Atualizando agora</small>
+        </div>
+      </div>
+    </aside>
+
+    <header class="topbar">
+      <button id="menu-button" class="icon-button menu-button" type="button" aria-label="Abrir menu" aria-controls="mobile-nav" aria-expanded="false">
+        <span aria-hidden="true">☰</span>
+      </button>
+      <div class="topbar-title">
+        <span>Controle industrial</span>
+        <strong>Visão geral da planta</strong>
+      </div>
+      <div class="topbar-actions">
+        <span class="demo-label">DEMONSTRAÇÃO</span>
+        <time id="clock" datetime="">--:--:--</time>
+      </div>
+    </header>
+
+    <main id="overview">
+      <section class="page-heading" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Operação · Área 01</p>
+          <h1 id="page-title">Painel de supervisão</h1>
+        </div>
+        <div class="mode-control" aria-label="Modo da simulação">
+          <span>Modo</span>
+          <button id="run-button" class="button primary" type="button" aria-pressed="true">Execução ligada</button>
+        </div>
+      </section>
+
+      <p class="sample-note"><strong>Dados de exemplo:</strong> todos os valores são simulados localmente e não representam equipamentos reais.</p>
+
+      <section class="kpi-grid" aria-label="Indicadores principais">
+        <article class="kpi-card kpi-primary" data-sample="true">
+          <p>Produção atual</p>
+          <strong id="production">74%</strong>
+          <span class="kpi-meta positive" id="production-meta">Dentro da faixa</span>
+        </article>
+        <article class="kpi-card" data-sample="true">
+          <p>Temperatura</p>
+          <strong><span id="temperature">68</span> °C</strong>
+          <span class="kpi-meta neutral" id="temperature-meta">Estável</span>
+        </article>
+        <article class="kpi-card" data-sample="true">
+          <p>Pressão</p>
+          <strong><span id="pressure">4.8</span> bar</strong>
+          <span class="kpi-meta neutral" id="pressure-meta">Faixa nominal</span>
+        </article>
+        <article class="kpi-card" data-sample="true">
+          <p>Alarmes ativos</p>
+          <strong id="alarm-count">1</strong>
+          <span class="kpi-meta warning">Necessita atenção</span>
+        </article>
+      </section>
+
+      <section class="dashboard-grid" id="process">
+        <article class="panel process-panel">
+          <header class="panel-header">
+            <div>
+              <p class="panel-kicker">Fluxo principal</p>
+              <h2>Processo em linha</h2>
+            </div>
+            <span class="running-badge" id="process-state">EXECUÇÃO</span>
+          </header>
+          <div class="process-diagram" aria-label="Diagrama esquemático do processo">
+            <div class="equipment tank" aria-label="Tanque de alimentação">
+              <span class="tank-label">A-101</span>
+              <span class="tank-level" id="tank-level"></span>
+            </div>
+            <div class="pipe horizontal" aria-hidden="true"><span class="flow" id="flow-1"></span></div>
+            <div class="equipment pump" aria-label="Bomba principal">
+              <span class="pump-wheel" id="pump-wheel" aria-hidden="true"></span>
+              <span>P-201</span>
+            </div>
+            <div class="pipe horizontal" aria-hidden="true"><span class="flow" id="flow-2"></span></div>
+            <div class="equipment reactor" aria-label="Reator">
+              <span>R-301</span>
+              <span class="reactor-value"><b id="reactor-temp">68</b> °C</span>
+            </div>
+            <div class="pipe horizontal" aria-hidden="true"><span class="flow" id="flow-3"></span></div>
+            <div class="equipment vessel" aria-label="Reservatório de saída">
+              <span>V-401</span>
+              <span class="vessel-level" id="vessel-level"></span>
+            </div>
+          </div>
+          <div class="process-footer">
+            <span><i class="legend running"></i>Normal</span>
+            <span><i class="legend warning"></i>Atenção</span>
+            <span><i class="legend stopped"></i>Parado</span>
+          </div>
+        </article>
+
+        <article class="panel control-panel">
+          <header class="panel-header">
+            <div>
+              <p class="panel-kicker">Comandos</p>
+              <h2>Controle local</h2>
+            </div>
+          </header>
+          <div class="control-list">
+            <div class="control-row">
+              <div>
+                <strong>Bomba P-201</strong>
+                <small id="pump-status">Ligada</small>
+              </div>
+              <button class="toggle active" id="pump-toggle" type="button" role="switch" aria-checked="true" aria-label="Alternar bomba P-201"><span></span></button>
+            </div>
+            <div class="control-row">
+              <div>
+                <strong>Valvula XV-302</strong>
+                <small id="valve-status">65% aberta</small>
+              </div>
+              <input id="valve-control" type="range" min="0" max="100" value="65" aria-label="Posição da válvula XV-302">
+            </div>
+            <button id="ack-button" class="button secondary" type="button">Reconhecer alarmes</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel trend-panel" id="trends">
+          <header class="panel-header">
+            <div>
+              <p class="panel-kicker">Últimos 60 segundos</p>
+              <h2>Temperatura e pressão</h2>
+            </div>
+            <div class="chart-legend" aria-label="Legenda do gráfico">
+              <span><i class="line-temperature"></i>Temperatura</span>
+              <span><i class="line-pressure"></i>Pressão</span>
+            </div>
+          </header>
+          <canvas id="trend-chart" height="260" role="img" aria-label="Gráfico simulado de tendência de temperatura e pressão"></canvas>
+        </article>
+
+        <article class="panel alarm-panel" id="alarms">
+          <header class="panel-header">
+            <div>
+              <p class="panel-kicker">Registro ativo</p>
+              <h2>Alarmes</h2>
+            </div>
+            <span class="alarm-total" id="alarm-total">1 ativo</span>
+          </header>
+          <div class="alarm-list" id="alarm-list">
+            <div class="alarm-row" data-active="true">
+              <span class="alarm-severity warning" aria-hidden="true"></span>
+              <div>
+                <strong>Temperatura acima da faixa</strong>
+                <small>TI-301 · há 1 minuto</small>
+              </div>
+              <span class="alarm-state">Não reconhecido</span>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="mobile-nav" aria-label="Menu principal">
+    <button class="dialog-close" id="mobile-close" type="button" aria-label="Fechar menu">×</button>
+    <div class="mobile-brand">SCADA Demo</div>
+    <nav>
+      <a href="#overview">Visão geral</a>
+      <a href="#process">Processo</a>
+      <a href="#trends">Tendências</a>
+      <a href="#alarms">Alarmes</a>
+    </nav>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
